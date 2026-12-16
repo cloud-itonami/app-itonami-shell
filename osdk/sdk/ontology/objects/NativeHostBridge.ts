@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { HostContract } from './HostContract.js';
-import type { OperatorLauncher } from './OperatorLauncher.js';
+import type { TamakiObserver } from './TamakiObserver.js';
+import type { SidecarProcess } from './SidecarProcess.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,41 @@ import type {
 
 export namespace NativeHostBridge {
   export type PropertyKeys =
-    | 'abiVersion'
-    | 'bridgeLanguage'
+    | 'bridgeMode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastVerified'
-    | 'platform'
+    | 'isConnected'
+    | 'lastHeartbeatAt'
+    | 'latencyMs'
+    | 'ontologyVerificationState'
+    | 'processId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly invokingLaunchers: $SingleLinkAccessor<OperatorLauncher>;
-    readonly servedContracts: HostContract.ObjectSet;
+    readonly contract: $SingleLinkAccessor<HostContract>;
+    readonly observers: TamakiObserver.ObjectSet;
+    readonly sidecarProcesses: $SingleLinkAccessor<SidecarProcess>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AbiVersion'
+     *   display name: 'BridgeMode'
      */
-    readonly abiVersion: $PropType['integer'] | undefined;
+    readonly bridgeMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BridgeLanguage'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bridgeLanguage: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +87,39 @@ export namespace NativeHostBridge {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsConnected'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isConnected: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerified'
+     *   display name: 'LastHeartbeatAt'
      */
-    readonly lastVerified: $PropType['timestamp'] | undefined;
+    readonly lastHeartbeatAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Platform'
+     *   display name: 'LatencyMs'
      */
-    readonly platform: $PropType['string'] | undefined;
+    readonly latencyMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProcessId'
+     */
+    readonly processId: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface NativeHostBridge extends $ObjectTypeDefinition {
     strictProps: NativeHostBridge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'NativeHostBridge';
-    description: 'A platform-specific native bridge that connects the Kotoba guest runtime to a desktop or mobile host OS.';
+    description: 'The Tauri-like native-host bridge process that mediates communication between the Kotoba WASM guest and platform-native APIs.';
     displayName: 'Native Host Bridge';
     icon: {
       type: 'blueprint';
@@ -148,14 +171,15 @@ export interface NativeHostBridge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      invokingLaunchers: $ObjectMetadata.Link<OperatorLauncher, false>;
-      servedContracts: $ObjectMetadata.Link<HostContract, true>;
+      contract: $ObjectMetadata.Link<HostContract, false>;
+      observers: $ObjectMetadata.Link<TamakiObserver, true>;
+      sidecarProcesses: $ObjectMetadata.Link<SidecarProcess, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +188,15 @@ export interface NativeHostBridge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AbiVersion'
+       *   display name: 'BridgeMode'
        */
-      abiVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      bridgeMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BridgeLanguage'
+       *   display name: 'CanonicalTargetId'
        */
-      bridgeLanguage: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +230,39 @@ export interface NativeHostBridge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsConnected'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isConnected: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerified'
+       *   display name: 'LastHeartbeatAt'
        */
-      lastVerified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHeartbeatAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Platform'
+       *   display name: 'LatencyMs'
        */
-      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProcessId'
+       */
+      processId: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

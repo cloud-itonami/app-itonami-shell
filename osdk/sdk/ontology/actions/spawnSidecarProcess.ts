@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace spawnSidecarProcess {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -38,7 +44,7 @@ export namespace spawnSidecarProcess {
     exitCode: {
       displayName: 'ExitCode';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     governanceStatus: {
@@ -50,17 +56,29 @@ export namespace spawnSidecarProcess {
     isRunning: {
       displayName: 'IsRunning';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    processCommand: {
-      displayName: 'ProcessCommand';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    processName: {
+      displayName: 'ProcessName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    runtimeKind: {
-      displayName: 'RuntimeKind';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    spawnCommand: {
+      displayName: 'SpawnCommand';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,11 @@ export namespace spawnSidecarProcess {
   };
 
   /**
-   * Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.
+   * Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,15 +117,19 @@ export namespace spawnSidecarProcess {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly exitCode: ActionParam.PrimitiveType<'integer'>;
+    readonly exitCode?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRunning?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRunning: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly processCommand: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runtimeKind: ActionParam.PrimitiveType<'string'>;
+    readonly processName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly spawnCommand: ActionParam.PrimitiveType<'string'>;
 
     readonly spawnedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace spawnSidecarProcess {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.
+     * Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: spawnSidecarProcess.Params,
@@ -132,21 +156,24 @@ export namespace spawnSidecarProcess {
 }
 
 /**
- * Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.
+ * Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} exitCode
+ * @param {ActionParam.PrimitiveType<"integer">} [exitCode]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRunning]
- * @param {ActionParam.PrimitiveType<"string">} processCommand
- * @param {ActionParam.PrimitiveType<"string">} runtimeKind
+ * @param {ActionParam.PrimitiveType<"boolean">} isRunning
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} processName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} spawnCommand
  * @param {ActionParam.PrimitiveType<"timestamp">} [spawnedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace spawnSidecarProcess {
 export interface spawnSidecarProcess extends ActionDefinition<spawnSidecarProcess.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'spawnSidecarProcess';
-    description: 'Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.';
+    description: 'Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.';
     displayName: 'Spawn Sidecar Process';
     modifiedEntities: {
       SidecarProcess: {

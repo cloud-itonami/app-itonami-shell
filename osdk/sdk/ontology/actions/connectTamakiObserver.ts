@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace connectTamakiObserver {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTool: {
-      displayName: 'BuildTool';
+    buildTarget: {
+      displayName: 'BuildTarget';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    connectedGuests: {
-      displayName: 'ConnectedGuests';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,11 +41,11 @@ export namespace connectTamakiObserver {
       nullable: false;
       type: 'string';
     };
-    eventStreamActive: {
-      displayName: 'EventStreamActive';
+    eventBufferDepth: {
+      displayName: 'EventBufferDepth';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,8 +59,14 @@ export namespace connectTamakiObserver {
       nullable: false;
       type: 'string';
     };
-    lastHeartbeat: {
-      displayName: 'LastHeartbeat';
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    lastEventAt: {
+      displayName: 'LastEventAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -69,6 +75,18 @@ export namespace connectTamakiObserver {
       displayName: 'ObserverUrl';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,12 @@ export namespace connectTamakiObserver {
   };
 
   /**
-   * Establishes the event stream connection for the observer and sets eventStreamActive to true.
+   * Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.
    */
   export interface Params {
-    readonly buildTool: ActionParam.PrimitiveType<'string'>;
+    readonly buildTarget: ActionParam.PrimitiveType<'string'>;
 
-    readonly connectedGuests?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +117,21 @@ export namespace connectTamakiObserver {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly eventStreamActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly eventBufferDepth?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly lastEventAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly observerUrl: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace connectTamakiObserver {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Establishes the event stream connection for the observer and sets eventStreamActive to true.
+     * Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: connectTamakiObserver.Params,
@@ -132,29 +156,32 @@ export namespace connectTamakiObserver {
 }
 
 /**
- * Establishes the event stream connection for the observer and sets eventStreamActive to true.
+ * Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} buildTool
- * @param {ActionParam.PrimitiveType<"integer">} [connectedGuests]
+ * @param {ActionParam.PrimitiveType<"string">} buildTarget
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"boolean">} eventStreamActive
+ * @param {ActionParam.PrimitiveType<"integer">} [eventBufferDepth]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastEventAt]
  * @param {ActionParam.PrimitiveType<"string">} observerUrl
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface connectTamakiObserver extends ActionDefinition<connectTamakiObserver.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'connectTamakiObserver';
-    description: 'Establishes the event stream connection for the observer and sets eventStreamActive to true.';
+    description: 'Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.';
     displayName: 'Connect Tamaki Observer';
     modifiedEntities: {
       TamakiObserver: {

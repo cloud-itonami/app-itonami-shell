@@ -17,36 +17,33 @@ import type {
 
 export namespace ProviderCatalog {
   export type PropertyKeys =
-    | 'authMethod'
-    | 'availabilityScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isAvailable'
+    | 'ontologyVerificationState'
+    | 'probedAt'
     | 'providerName'
-    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'responseLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly feedingLaunchers: OperatorLauncher.ObjectSet;
+    readonly launcher: $SingleLinkAccessor<OperatorLauncher>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthMethod'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authMethod: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AvailabilityScore'
-     */
-    readonly availabilityScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +83,39 @@ export namespace ProviderCatalog {
     /**
      *   property status: active
      *
+     *   display name: 'IsAvailable'
+     */
+    readonly isAvailable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProbedAt'
+     */
+    readonly probedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseLatencyMs'
+     */
+    readonly responseLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ProviderCatalog extends $ObjectTypeDefinition {
     strictProps: ProviderCatalog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProviderCatalog';
-    description: 'A self-hosted catalog of AI and service providers available to the shell runtime.';
+    description: 'A self-hosted catalog of AI and service providers available to the Kotoba shell runtime, including availability and configuration metadata.';
     displayName: 'Provider Catalog';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ProviderCatalog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      feedingLaunchers: $ObjectMetadata.Link<OperatorLauncher, true>;
+      launcher: $ObjectMetadata.Link<OperatorLauncher, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,9 @@ export interface ProviderCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthMethod'
+       *   display name: 'CanonicalTargetId'
        */
-      authMethod: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AvailabilityScore'
-       */
-      availabilityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +224,39 @@ export interface ProviderCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsAvailable'
+       */
+      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProbedAt'
+       */
+      probedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseLatencyMs'
+       */
+      responseLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

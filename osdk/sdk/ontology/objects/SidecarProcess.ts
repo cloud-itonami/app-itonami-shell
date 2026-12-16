@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TamakiObserver } from './TamakiObserver.js';
-import type { HostContract } from './HostContract.js';
+import type { OperatorLauncher } from './OperatorLauncher.js';
+import type { NativeHostBridge } from './NativeHostBridge.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +18,7 @@ import type {
 
 export namespace SidecarProcess {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,18 +26,26 @@ export namespace SidecarProcess {
     | 'exitCode'
     | 'governanceStatus'
     | 'isRunning'
-    | 'processCommand'
-    | 'runtimeKind'
+    | 'ontologyVerificationState'
+    | 'processName'
+    | 'repositoryAnchorId'
+    | 'spawnCommand'
     | 'spawnedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly emittedContracts: HostContract.ObjectSet;
-    readonly watchingObservers: $SingleLinkAccessor<TamakiObserver>;
+    readonly bridge: NativeHostBridge.ObjectSet;
+    readonly launcher: $SingleLinkAccessor<OperatorLauncher>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +91,27 @@ export namespace SidecarProcess {
     /**
      *   property status: active
      *
-     *   display name: 'ProcessCommand'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly processCommand: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuntimeKind'
+     *   display name: 'ProcessName'
      */
-    readonly runtimeKind: $PropType['string'] | undefined;
+    readonly processName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpawnCommand'
+     */
+    readonly spawnCommand: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface SidecarProcess extends $ObjectTypeDefinition {
     strictProps: SidecarProcess.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SidecarProcess';
-    description: 'A child process spawned by the shell to run auxiliary tasks alongside the main guest runtime.';
+    description: 'A spawned sidecar process managed by the shell runtime, used for platform-specific tasks such as calendar access, keychain operations, or webview hosting.';
     displayName: 'Sidecar Process';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface SidecarProcess extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      emittedContracts: $ObjectMetadata.Link<HostContract, true>;
-      watchingObservers: $ObjectMetadata.Link<TamakiObserver, false>;
+      bridge: $ObjectMetadata.Link<NativeHostBridge, true>;
+      launcher: $ObjectMetadata.Link<OperatorLauncher, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +233,27 @@ export interface SidecarProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProcessCommand'
+       *   display name: 'OntologyVerificationState'
        */
-      processCommand: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuntimeKind'
+       *   display name: 'ProcessName'
        */
-      runtimeKind: $PropertyDef<'string', 'nullable', 'single'>;
+      processName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpawnCommand'
+       */
+      spawnCommand: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

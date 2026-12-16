@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { NativeHostBridge } from './NativeHostBridge.js';
-import type { SidecarProcess } from './SidecarProcess.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,46 @@ import type {
 
 export namespace HostContract {
   export type PropertyKeys =
-    | 'contractFormat'
-    | 'contractName'
+    | 'abiVersion'
+    | 'canonicalTargetId'
+    | 'contractDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'lastModified'
-    | 'schemaVersion'
+    | 'lastValidatedAt'
+    | 'ontologyVerificationState'
+    | 'platform'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly emittingSidecars: $SingleLinkAccessor<SidecarProcess>;
-    readonly servingBridges: $SingleLinkAccessor<NativeHostBridge>;
+    readonly bridges: NativeHostBridge.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractFormat'
+     *   display name: 'AbiVersion'
      */
-    readonly contractFormat: $PropType['string'] | undefined;
+    readonly abiVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContractName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContractDigest'
+     */
+    readonly contractDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +92,27 @@ export namespace HostContract {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'LastValidatedAt'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'Platform'
      */
-    readonly schemaVersion: $PropType['integer'] | undefined;
+    readonly platform: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface HostContract extends $ObjectTypeDefinition {
     strictProps: HostContract.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HostContract';
-    description: 'A formal contract defining the interface between the Kotoba guest and a native host platform.';
+    description: 'A platform-specific native-host contract defining the ABI surface between the Kotoba guest runtime and a native OS host (macOS, iOS, Android, Windows).';
     displayName: 'Host Contract';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface HostContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      emittingSidecars: $ObjectMetadata.Link<SidecarProcess, false>;
-      servingBridges: $ObjectMetadata.Link<NativeHostBridge, false>;
+      bridges: $ObjectMetadata.Link<NativeHostBridge, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +181,21 @@ export interface HostContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContractFormat'
+       *   display name: 'AbiVersion'
        */
-      contractFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      abiVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractName'
+       *   display name: 'CanonicalTargetId'
        */
-      contractName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContractDigest'
+       */
+      contractDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +229,27 @@ export interface HostContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'LastValidatedAt'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'Platform'
        */
-      schemaVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shell under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objNativeHostBridge = defineObject({
-  apiName: "NativeHostBridge",
-  displayName: "Native Host Bridge",
-  pluralDisplayName: "Native Host Bridges",
-  description: "A platform-specific native bridge that connects the Kotoba guest runtime to a desktop or mobile host OS.",
+export const objHostContract = defineObject({
+  apiName: "HostContract",
+  displayName: "Host Contract",
+  pluralDisplayName: "Host Contracts",
+  description: "A platform-specific native-host contract defining the ABI surface between the Kotoba guest runtime and a native OS host (macOS, iOS, Android, Windows).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     platform: str(),
-    bridgeLanguage: str(),
-    abiVersion: int(),
-    isActive: bool(),
-    lastVerified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    abiVersion: str(),
+    lastValidatedAt: ts(),
+    contractDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objNativeHostBridge = defineObject({
+  apiName: "NativeHostBridge",
+  displayName: "Native Host Bridge",
+  pluralDisplayName: "Native Host Bridges",
+  description: "The Tauri-like native-host bridge process that mediates communication between the Kotoba WASM guest and platform-native APIs.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    bridgeMode: str(),
+    processId: int(),
+    isConnected: bool(),
+    lastHeartbeatAt: ts(),
+    latencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +181,7 @@ export const objOperatorLauncher = defineObject({
   apiName: "OperatorLauncher",
   displayName: "Operator Launcher",
   pluralDisplayName: "Operator Launchers",
-  description: "The compile-and-instantiate entry point for running Kotoba guest programs via the shell CLI.",
+  description: "A Kotoba operator entry point that compiles and instantiates a guest program via the kotoba compile + instantiateKotoba path.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,13 +189,14 @@ export const objOperatorLauncher = defineObject({
     entityId: str(),
     launcherPath: str(),
     compileTarget: str(),
-    languagePinSha: str(),
-    guestRunSupported: bool(),
-    lastGreenRun: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    launchedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +206,7 @@ export const objProviderCatalog = defineObject({
   apiName: "ProviderCatalog",
   displayName: "Provider Catalog",
   pluralDisplayName: "Provider Catalogs",
-  description: "A self-hosted catalog of AI and service providers available to the shell runtime.",
+  description: "A self-hosted catalog of AI and service providers available to the Kotoba shell runtime, including availability and configuration metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,61 +214,16 @@ export const objProviderCatalog = defineObject({
     entityId: str(),
     providerName: str(),
     endpointUrl: str(),
-    authMethod: str(),
-    availabilityScore: dbl(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objHostContract = defineObject({
-  apiName: "HostContract",
-  displayName: "Host Contract",
-  pluralDisplayName: "Host Contracts",
-  description: "A formal contract defining the interface between the Kotoba guest and a native host platform.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    contractName: str(),
-    contractFormat: str(),
-    schemaVersion: int(),
-    isEnforced: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTamakiObserver = defineObject({
-  apiName: "TamakiObserver",
-  displayName: "Tamaki Observer",
-  pluralDisplayName: "Tamaki Observers",
-  description: "A web-based observer application for monitoring Kotoba shell runtime events and state.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    observerUrl: str(),
-    buildTool: str(),
-    eventStreamActive: bool(),
-    connectedGuests: int(),
-    lastHeartbeat: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isAvailable: bool(),
+    probedAt: ts(),
+    responseLatencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,190 +233,228 @@ export const objSidecarProcess = defineObject({
   apiName: "SidecarProcess",
   displayName: "Sidecar Process",
   pluralDisplayName: "Sidecar Processes",
-  description: "A child process spawned by the shell to run auxiliary tasks alongside the main guest runtime.",
+  description: "A spawned sidecar process managed by the shell runtime, used for platform-specific tasks such as calendar access, keychain operations, or webview hosting.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    processCommand: str(),
-    runtimeKind: str(),
-    exitCode: int(),
+    processName: str(),
+    spawnCommand: str(),
     isRunning: bool(),
     spawnedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    exitCode: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHostBridgeServesContract = defineLink({
-  apiName: "hostBridgeServesContract",
+export const objTamakiObserver = defineObject({
+  apiName: "TamakiObserver",
+  displayName: "Tamaki Observer",
+  pluralDisplayName: "Tamaki Observers",
+  description: "The Tamaki observer application that provides web-based monitoring of Kotoba shell runtime state, events, and operator activity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    observerUrl: str(),
+    buildTarget: str(),
+    isActive: bool(),
+    lastEventAt: ts(),
+    eventBufferDepth: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkHostContractBridges = defineLink({
+  apiName: "hostContractBridges",
   one: {
-    object: objNativeHostBridge,
+    object: objHostContract,
     metadata: {
-      apiName: "servedContracts",
-      displayName: "servedContracts",
-      pluralDisplayName: "servedContracts",
+      apiName: "bridges",
+      displayName: "bridges",
+      pluralDisplayName: "bridges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHostContract,
+    object: objNativeHostBridge,
     metadata: {
-      apiName: "servingBridges",
-      displayName: "servingBridges",
-      pluralDisplayName: "servingBridges",
+      apiName: "contract",
+      displayName: "contract",
+      pluralDisplayName: "contract",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorLauncherInvokesBridge = defineLink({
-  apiName: "operatorLauncherInvokesBridge",
+export const linkLauncherSpawnsSidecar = defineLink({
+  apiName: "launcherSpawnsSidecar",
   one: {
     object: objOperatorLauncher,
     metadata: {
-      apiName: "invokedBridges",
-      displayName: "invokedBridges",
-      pluralDisplayName: "invokedBridges",
+      apiName: "sidecarProcesses",
+      displayName: "sidecarProcesses",
+      pluralDisplayName: "sidecarProcesses",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objNativeHostBridge,
+    object: objSidecarProcess,
     metadata: {
-      apiName: "invokingLaunchers",
-      displayName: "invokingLaunchers",
-      pluralDisplayName: "invokingLaunchers",
+      apiName: "launcher",
+      displayName: "launcher",
+      pluralDisplayName: "launcher",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProviderCatalogFeedsLauncher = defineLink({
-  apiName: "providerCatalogFeedsLauncher",
+export const linkLauncherProbesProviders = defineLink({
+  apiName: "launcherProbesProviders",
   one: {
+    object: objOperatorLauncher,
+    metadata: {
+      apiName: "probedProviders",
+      displayName: "probedProviders",
+      pluralDisplayName: "probedProviders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objProviderCatalog,
     metadata: {
-      apiName: "feedingLaunchers",
-      displayName: "feedingLaunchers",
-      pluralDisplayName: "feedingLaunchers",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objOperatorLauncher,
-    metadata: {
-      apiName: "fedCatalogs",
-      displayName: "fedCatalogs",
-      pluralDisplayName: "fedCatalogs",
+      apiName: "launcher",
+      displayName: "launcher",
+      pluralDisplayName: "launcher",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTamakiObserverWatchesSidecar = defineLink({
-  apiName: "tamakiObserverWatchesSidecar",
+export const linkBridgeObserves = defineLink({
+  apiName: "bridgeObserves",
   one: {
+    object: objNativeHostBridge,
+    metadata: {
+      apiName: "observers",
+      displayName: "observers",
+      pluralDisplayName: "observers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objTamakiObserver,
     metadata: {
-      apiName: "watchedSidecars",
-      displayName: "watchedSidecars",
-      pluralDisplayName: "watchedSidecars",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSidecarProcess,
-    metadata: {
-      apiName: "watchingObservers",
-      displayName: "watchingObservers",
-      pluralDisplayName: "watchingObservers",
+      apiName: "bridge",
+      displayName: "bridge",
+      pluralDisplayName: "bridge",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSidecarProcessEmitsEvent = defineLink({
-  apiName: "sidecarProcessEmitsEvent",
+export const linkSidecarUsesBridge = defineLink({
+  apiName: "sidecarUsesBridge",
   one: {
     object: objSidecarProcess,
     metadata: {
-      apiName: "emittedContracts",
-      displayName: "emittedContracts",
-      pluralDisplayName: "emittedContracts",
+      apiName: "bridge",
+      displayName: "bridge",
+      pluralDisplayName: "bridge",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objNativeHostBridge,
+    metadata: {
+      apiName: "sidecarProcesses",
+      displayName: "sidecarProcesses",
+      pluralDisplayName: "sidecarProcesses",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kotobaShellOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kotobaShellOntologyGovernedRecords",
+      displayName: "kotobaShellOntologyGovernedRecords",
+      pluralDisplayName: "kotobaShellOntologyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objHostContract,
     metadata: {
-      apiName: "emittingSidecars",
-      displayName: "emittingSidecars",
-      pluralDisplayName: "emittingSidecars",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionVerifyNativeBridgeAbi = defineCreateObjectAction({
-  objectType: objNativeHostBridge,
-  apiName: "verify-native-bridge-abi",
-  displayName: "Verify Native Bridge ABI",
-  description: "Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "kotobaShellOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kotobaShellOntologyDomainItems",
+      displayName: "kotobaShellOntologyDomainItems",
+      pluralDisplayName: "kotobaShellOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHostContract,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionEnforceHostContract = defineCreateObjectAction({
+  objectType: objHostContract,
+  apiName: "enforce-host-contract",
+  displayName: "Enforce Host Contract",
+  description: "Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     platform: reqStr(),
-    bridgeLanguage: reqStr(),
-    abiVersion: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompileOperatorLauncher = defineCreateObjectAction({
-  objectType: objOperatorLauncher,
-  apiName: "compile-operator-launcher",
-  displayName: "Compile Operator Launcher",
-  description: "Invokes kotoba compile on the launcher entry point for the specified target and records the result.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    launcherPath: reqStr(),
-    compileTarget: reqStr(),
-    languagePinSha: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionProbeProviderAvailability = defineCreateObjectAction({
-  objectType: objProviderCatalog,
-  apiName: "probe-provider-availability",
-  displayName: "Probe Provider Availability",
-  description: "Sends a health-check request to the provider endpoint and updates the availabilityScore.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    providerName: reqStr(),
-    endpointUrl: reqStr(),
-    authMethod: reqStr(),
+    abiVersion: reqStr(),
+    lastValidatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +467,32 @@ export const actionSpawnSidecarProcess = defineCreateObjectAction({
   objectType: objSidecarProcess,
   apiName: "spawn-sidecar-process",
   displayName: "Spawn Sidecar Process",
-  description: "Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.",
+  description: "Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    processCommand: reqStr(),
-    runtimeKind: reqStr(),
-    exitCode: reqInt(),
+    processName: reqStr(),
+    spawnCommand: reqStr(),
+    isRunning: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionProbeProviderAvailability = defineCreateObjectAction({
+  objectType: objProviderCatalog,
+  apiName: "probe-provider-availability",
+  displayName: "Probe Provider Availability",
+  description: "Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    providerName: reqStr(),
+    endpointUrl: reqStr(),
+    isAvailable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +505,13 @@ export const actionConnectTamakiObserver = defineCreateObjectAction({
   objectType: objTamakiObserver,
   apiName: "connect-tamaki-observer",
   displayName: "Connect Tamaki Observer",
-  description: "Establishes the event stream connection for the observer and sets eventStreamActive to true.",
+  description: "Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     observerUrl: reqStr(),
-    buildTool: reqStr(),
-    eventStreamActive: reqBool(),
+    buildTarget: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -434,17 +520,36 @@ export const actionConnectTamakiObserver = defineCreateObjectAction({
   },
 });
 
-export const actionEnforceHostContract = defineCreateObjectAction({
-  objectType: objHostContract,
-  apiName: "enforce-host-contract",
-  displayName: "Enforce Host Contract",
-  description: "Validates a guest event payload against the contract schema and toggles isEnforced accordingly.",
+export const actionVerifyNativeBridgeAbi = defineCreateObjectAction({
+  objectType: objNativeHostBridge,
+  apiName: "verify-native-bridge-abi",
+  displayName: "Verify Native Bridge ABI",
+  description: "Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    contractName: reqStr(),
-    contractFormat: reqStr(),
-    schemaVersion: reqInt(),
+    bridgeMode: reqStr(),
+    processId: reqInt(),
+    isConnected: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompileOperatorLauncher = defineCreateObjectAction({
+  objectType: objOperatorLauncher,
+  apiName: "compile-operator-launcher",
+  displayName: "Compile Operator Launcher",
+  description: "Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    launcherPath: reqStr(),
+    compileTarget: reqStr(),
+    launchedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
