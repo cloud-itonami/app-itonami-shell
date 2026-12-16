@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceHostContract {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contractFormat: {
-      displayName: 'ContractFormat';
+    abiVersion: {
+      displayName: 'AbiVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    contractName: {
-      displayName: 'ContractName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    contractDigest: {
+      displayName: 'ContractDigest';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,23 +59,29 @@ export namespace enforceHostContract {
       nullable: false;
       type: 'string';
     };
-    isEnforced: {
-      displayName: 'IsEnforced';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastModified: {
-      displayName: 'LastModified';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    schemaVersion: {
-      displayName: 'SchemaVersion';
+    lastValidatedAt: {
+      displayName: 'LastValidatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    platform: {
+      displayName: 'Platform';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +98,14 @@ export namespace enforceHostContract {
   };
 
   /**
-   * Validates a guest event payload against the contract schema and toggles isEnforced accordingly.
+   * Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.
    */
   export interface Params {
-    readonly contractFormat: ActionParam.PrimitiveType<'string'>;
+    readonly abiVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly contractName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contractDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +117,13 @@ export namespace enforceHostContract {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnforced?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastValidatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly platform: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace enforceHostContract {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validates a guest event payload against the contract schema and toggles isEnforced accordingly.
+     * Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceHostContract.Params,
@@ -132,29 +148,31 @@ export namespace enforceHostContract {
 }
 
 /**
- * Validates a guest event payload against the contract schema and toggles isEnforced accordingly.
+ * Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contractFormat
- * @param {ActionParam.PrimitiveType<"string">} contractName
+ * @param {ActionParam.PrimitiveType<"string">} abiVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [contractDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnforced]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"integer">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastValidatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} platform
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enforceHostContract extends ActionDefinition<enforceHostContract.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceHostContract';
-    description: 'Validates a guest event payload against the contract schema and toggles isEnforced accordingly.';
+    description: 'Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.';
     displayName: 'Enforce Host Contract';
     modifiedEntities: {
       HostContract: {

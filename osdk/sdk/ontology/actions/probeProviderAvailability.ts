@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace probeProviderAvailability {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authMethod: {
-      displayName: 'AuthMethod';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    availabilityScore: {
-      displayName: 'AvailabilityScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +53,41 @@ export namespace probeProviderAvailability {
       nullable: false;
       type: 'string';
     };
+    isAvailable: {
+      displayName: 'IsAvailable';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    probedAt: {
+      displayName: 'ProbedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     providerName: {
       displayName: 'ProviderName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    responseLatencyMs: {
+      displayName: 'ResponseLatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,10 @@ export namespace probeProviderAvailability {
   };
 
   /**
-   * Sends a health-check request to the provider endpoint and updates the availabilityScore.
+   * Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.
    */
   export interface Params {
-    readonly authMethod: ActionParam.PrimitiveType<'string'>;
-
-    readonly availabilityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +121,17 @@ export namespace probeProviderAvailability {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isAvailable: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly probedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly providerName: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly responseLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace probeProviderAvailability {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sends a health-check request to the provider endpoint and updates the availabilityScore.
+     * Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: probeProviderAvailability.Params,
@@ -132,29 +156,32 @@ export namespace probeProviderAvailability {
 }
 
 /**
- * Sends a health-check request to the provider endpoint and updates the availabilityScore.
+ * Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authMethod
- * @param {ActionParam.PrimitiveType<"double">} [availabilityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} isAvailable
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [probedAt]
  * @param {ActionParam.PrimitiveType<"string">} providerName
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [responseLatencyMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface probeProviderAvailability extends ActionDefinition<probeProviderAvailability.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'probeProviderAvailability';
-    description: 'Sends a health-check request to the provider endpoint and updates the availabilityScore.';
+    description: 'Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.';
     displayName: 'Probe Provider Availability';
     modifiedEntities: {
       ProviderCatalog: {

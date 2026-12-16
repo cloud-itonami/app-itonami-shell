@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SidecarProcess } from './SidecarProcess.js';
+import type { NativeHostBridge } from './NativeHostBridge.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace TamakiObserver {
   export type PropertyKeys =
-    | 'buildTool'
-    | 'connectedGuests'
+    | 'buildTarget'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'eventStreamActive'
+    | 'eventBufferDepth'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastHeartbeat'
+    | 'isActive'
+    | 'lastEventAt'
     | 'observerUrl'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly watchedSidecars: SidecarProcess.ObjectSet;
+    readonly bridge: $SingleLinkAccessor<NativeHostBridge>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'BuildTarget'
      */
-    readonly buildTool: $PropType['string'] | undefined;
+    readonly buildTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConnectedGuests'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly connectedGuests: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +71,9 @@ export namespace TamakiObserver {
     /**
      *   property status: active
      *
-     *   display name: 'EventStreamActive'
+     *   display name: 'EventBufferDepth'
      */
-    readonly eventStreamActive: $PropType['boolean'] | undefined;
+    readonly eventBufferDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +89,33 @@ export namespace TamakiObserver {
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'IsActive'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastEventAt'
+     */
+    readonly lastEventAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ObserverUrl'
      */
     readonly observerUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TamakiObserver extends $ObjectTypeDefinition {
     strictProps: TamakiObserver.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TamakiObserver';
-    description: 'A web-based observer application for monitoring Kotoba shell runtime events and state.';
+    description: 'The Tamaki observer application that provides web-based monitoring of Kotoba shell runtime state, events, and operator activity.';
     displayName: 'Tamaki Observer';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface TamakiObserver extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      watchedSidecars: $ObjectMetadata.Link<SidecarProcess, true>;
+      bridge: $ObjectMetadata.Link<NativeHostBridge, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface TamakiObserver extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'BuildTarget'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
+      buildTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConnectedGuests'
+       *   display name: 'CanonicalTargetId'
        */
-      connectedGuests: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +212,9 @@ export interface TamakiObserver extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventStreamActive'
+       *   display name: 'EventBufferDepth'
        */
-      eventStreamActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      eventBufferDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +230,33 @@ export interface TamakiObserver extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'IsActive'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastEventAt'
+       */
+      lastEventAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ObserverUrl'
        */
       observerUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

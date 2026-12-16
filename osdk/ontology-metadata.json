@@ -2,7 +2,7 @@
   "actionTypes": {
     "compile-operator-launcher": {
       "apiName": "compile-operator-launcher",
-      "description": "Invokes kotoba compile on the launcher entry point for the specified target and records the result.",
+      "description": "Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.",
       "displayName": "Compile Operator Launcher",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "compileTarget": {
           "dataType": {
             "type": "string"
@@ -109,31 +118,13 @@
             }
           }
         },
-        "guestRunSupported": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "GuestRunSupported",
-          "required": false,
-          "typeClasses": []
-        },
-        "languagePinSha": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LanguagePinSha",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastGreenRun": {
+        "launchedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastGreenRun",
-          "required": false,
+          "displayName": "LaunchedAt",
+          "required": true,
           "typeClasses": []
         },
         "launcherPath": {
@@ -143,6 +134,24 @@
           "description": "",
           "displayName": "LauncherPath",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +178,7 @@
     },
     "connect-tamaki-observer": {
       "apiName": "connect-tamaki-observer",
-      "description": "Establishes the event stream connection for the observer and sets eventStreamActive to true.",
+      "description": "Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring.",
       "displayName": "Connect Tamaki Observer",
       "operations": [
         {
@@ -178,21 +187,21 @@
         }
       ],
       "parameters": {
-        "buildTool": {
+        "buildTarget": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BuildTool",
+          "displayName": "BuildTarget",
           "required": true,
           "typeClasses": []
         },
-        "connectedGuests": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConnectedGuests",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -223,13 +232,13 @@
           "required": true,
           "typeClasses": []
         },
-        "eventStreamActive": {
+        "eventBufferDepth": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "EventStreamActive",
-          "required": true,
+          "displayName": "EventBufferDepth",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -294,12 +303,21 @@
             }
           }
         },
-        "lastHeartbeat": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastEventAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHeartbeat",
+          "displayName": "LastEventAt",
           "required": false,
           "typeClasses": []
         },
@@ -310,6 +328,24 @@
           "description": "",
           "displayName": "ObserverUrl",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +372,7 @@
     },
     "enforce-host-contract": {
       "apiName": "enforce-host-contract",
-      "description": "Validates a guest event payload against the contract schema and toggles isEnforced accordingly.",
+      "description": "Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp.",
       "displayName": "Enforce Host Contract",
       "operations": [
         {
@@ -345,22 +381,31 @@
         }
       ],
       "parameters": {
-        "contractFormat": {
+        "abiVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractFormat",
+          "displayName": "AbiVersion",
           "required": true,
           "typeClasses": []
         },
-        "contractName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contractDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContractDigest",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -452,31 +497,40 @@
             }
           }
         },
-        "isEnforced": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEnforced",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastModified": {
+        "lastValidatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "LastValidatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "schemaVersion": {
+        "platform": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SchemaVersion",
+          "displayName": "Platform",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +557,7 @@
     },
     "probe-provider-availability": {
       "apiName": "probe-provider-availability",
-      "description": "Sends a health-check request to the provider endpoint and updates the availabilityScore.",
+      "description": "Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp.",
       "displayName": "Probe Provider Availability",
       "operations": [
         {
@@ -512,21 +566,12 @@
         }
       ],
       "parameters": {
-        "authMethod": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthMethod",
-          "required": true,
-          "typeClasses": []
-        },
-        "availabilityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "AvailabilityScore",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -628,6 +673,33 @@
             }
           }
         },
+        "isAvailable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAvailable",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "probedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProbedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "providerName": {
           "dataType": {
             "type": "string"
@@ -637,12 +709,21 @@
           "required": true,
           "typeClasses": []
         },
-        "registeredAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "responseLatencyMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ResponseLatencyMs",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +751,7 @@
     },
     "spawn-sidecar-process": {
       "apiName": "spawn-sidecar-process",
-      "description": "Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true.",
+      "description": "Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state.",
       "displayName": "Spawn Sidecar Process",
       "operations": [
         {
@@ -679,6 +760,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -739,7 +829,7 @@
           },
           "description": "",
           "displayName": "ExitCode",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -783,24 +873,42 @@
           },
           "description": "",
           "displayName": "IsRunning",
-          "required": false,
-          "typeClasses": []
-        },
-        "processCommand": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ProcessCommand",
           "required": true,
           "typeClasses": []
         },
-        "runtimeKind": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RuntimeKind",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "processName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProcessName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "spawnCommand": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SpawnCommand",
           "required": true,
           "typeClasses": []
         },
@@ -837,7 +945,7 @@
     },
     "verify-native-bridge-abi": {
       "apiName": "verify-native-bridge-abi",
-      "description": "Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.",
+      "description": "Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.",
       "displayName": "Verify Native Bridge ABI",
       "operations": [
         {
@@ -846,22 +954,22 @@
         }
       ],
       "parameters": {
-        "abiVersion": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AbiVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "bridgeLanguage": {
+        "bridgeMode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BridgeLanguage",
+          "displayName": "BridgeMode",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -953,31 +1061,58 @@
             }
           }
         },
-        "isActive": {
+        "isConnected": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": false,
+          "displayName": "IsConnected",
+          "required": true,
           "typeClasses": []
         },
-        "lastVerified": {
+        "lastHeartbeatAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastVerified",
+          "displayName": "LastHeartbeatAt",
           "required": false,
           "typeClasses": []
         },
-        "platform": {
+        "latencyMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "LatencyMs",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Platform",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "processId": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ProcessId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1005,117 +1140,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-shell under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "HostContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,21 +1251,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingBridges",
-          "cardinality": "ONE",
-          "displayName": "servingBridges",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.NativeHostBridge.host-bridge-serves-contract.HostContract",
+          "apiName": "bridges",
+          "cardinality": "MANY",
+          "displayName": "bridges",
+          "linkTypeRid": "ri.HostContract.host-contract-bridges.NativeHostBridge",
           "objectTypeApiName": "NativeHostBridge",
           "status": "ACTIVE"
         },
         {
-          "apiName": "emittingSidecars",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "emittingSidecars",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SidecarProcess.sidecar-process-emits-event.HostContract",
-          "objectTypeApiName": "SidecarProcess",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotoba-shell-ontology-to-repository-anchor.HostContract",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotoba-shell-ontology-to-canonical-parent.HostContract",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1146,7 +1281,7 @@
         "aliases": [],
         "apiName": "HostContract",
         "datasources": [],
-        "description": "A formal contract defining the interface between the Kotoba guest and a native host platform.",
+        "description": "A platform-specific native-host contract defining the ABI surface between the Kotoba guest runtime and a native OS host (macOS, iOS, Android, Windows).",
         "displayName": "Host Contract",
         "icon": {
           "color": "#2D72D2",
@@ -1156,24 +1291,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contractFormat": {
+          "abiVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractFormat",
-            "rid": "ri.HostContract.contractFormat",
+            "displayName": "AbiVersion",
+            "rid": "ri.HostContract.abiVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contractName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractName",
-            "rid": "ri.HostContract.contractName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HostContract.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contractDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContractDigest",
+            "rid": "ri.HostContract.contractDigest",
             "status": {
               "type": "active"
             },
@@ -1240,36 +1387,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnforced": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnforced",
-            "rid": "ri.HostContract.isEnforced",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModified": {
+          "lastValidatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.HostContract.lastModified",
+            "displayName": "LastValidatedAt",
+            "rid": "ri.HostContract.lastValidatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemaVersion": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SchemaVersion",
-            "rid": "ri.HostContract.schemaVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HostContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "platform": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Platform",
+            "rid": "ri.HostContract.platform",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HostContract.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1310,7 +1469,7 @@
     "NativeHostBridge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1319,20 +1478,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedContracts",
-          "cardinality": "MANY",
-          "displayName": "servedContracts",
-          "linkTypeRid": "ri.NativeHostBridge.host-bridge-serves-contract.HostContract",
+          "apiName": "contract",
+          "cardinality": "ONE",
+          "displayName": "contract",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.HostContract.host-contract-bridges.NativeHostBridge",
           "objectTypeApiName": "HostContract",
           "status": "ACTIVE"
         },
         {
-          "apiName": "invokingLaunchers",
+          "apiName": "observers",
+          "cardinality": "MANY",
+          "displayName": "observers",
+          "linkTypeRid": "ri.NativeHostBridge.bridge-observes.TamakiObserver",
+          "objectTypeApiName": "TamakiObserver",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sidecarProcesses",
           "cardinality": "ONE",
-          "displayName": "invokingLaunchers",
+          "displayName": "sidecarProcesses",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OperatorLauncher.operator-launcher-invokes-bridge.NativeHostBridge",
-          "objectTypeApiName": "OperatorLauncher",
+          "linkTypeRid": "ri.SidecarProcess.sidecar-uses-bridge.NativeHostBridge",
+          "objectTypeApiName": "SidecarProcess",
           "status": "ACTIVE"
         }
       ],
@@ -1340,7 +1508,7 @@
         "aliases": [],
         "apiName": "NativeHostBridge",
         "datasources": [],
-        "description": "A platform-specific native bridge that connects the Kotoba guest runtime to a desktop or mobile host OS.",
+        "description": "The Tauri-like native-host bridge process that mediates communication between the Kotoba WASM guest and platform-native APIs.",
         "displayName": "Native Host Bridge",
         "icon": {
           "color": "#2D72D2",
@@ -1350,24 +1518,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "abiVersion": {
+          "bridgeMode": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AbiVersion",
-            "rid": "ri.NativeHostBridge.abiVersion",
+            "displayName": "BridgeMode",
+            "rid": "ri.NativeHostBridge.bridgeMode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bridgeLanguage": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BridgeLanguage",
-            "rid": "ri.NativeHostBridge.bridgeLanguage",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NativeHostBridge.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1434,36 +1602,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isConnected": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.NativeHostBridge.isActive",
+            "displayName": "IsConnected",
+            "rid": "ri.NativeHostBridge.isConnected",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerified": {
+          "lastHeartbeatAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastVerified",
-            "rid": "ri.NativeHostBridge.lastVerified",
+            "displayName": "LastHeartbeatAt",
+            "rid": "ri.NativeHostBridge.lastHeartbeatAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platform": {
+          "latencyMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "LatencyMs",
+            "rid": "ri.NativeHostBridge.latencyMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Platform",
-            "rid": "ri.NativeHostBridge.platform",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NativeHostBridge.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "processId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ProcessId",
+            "rid": "ri.NativeHostBridge.processId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NativeHostBridge.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1504,7 +1708,7 @@
     "OperatorLauncher": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1513,19 +1717,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "invokedBridges",
+          "apiName": "sidecarProcesses",
           "cardinality": "MANY",
-          "displayName": "invokedBridges",
-          "linkTypeRid": "ri.OperatorLauncher.operator-launcher-invokes-bridge.NativeHostBridge",
-          "objectTypeApiName": "NativeHostBridge",
+          "displayName": "sidecarProcesses",
+          "linkTypeRid": "ri.OperatorLauncher.launcher-spawns-sidecar.SidecarProcess",
+          "objectTypeApiName": "SidecarProcess",
           "status": "ACTIVE"
         },
         {
-          "apiName": "fedCatalogs",
-          "cardinality": "ONE",
-          "displayName": "fedCatalogs",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProviderCatalog.provider-catalog-feeds-launcher.OperatorLauncher",
+          "apiName": "probedProviders",
+          "cardinality": "MANY",
+          "displayName": "probedProviders",
+          "linkTypeRid": "ri.OperatorLauncher.launcher-probes-providers.ProviderCatalog",
           "objectTypeApiName": "ProviderCatalog",
           "status": "ACTIVE"
         }
@@ -1534,7 +1737,7 @@
         "aliases": [],
         "apiName": "OperatorLauncher",
         "datasources": [],
-        "description": "The compile-and-instantiate entry point for running Kotoba guest programs via the shell CLI.",
+        "description": "A Kotoba operator entry point that compiles and instantiates a guest program via the kotoba compile + instantiateKotoba path.",
         "displayName": "Operator Launcher",
         "icon": {
           "color": "#2D72D2",
@@ -1544,6 +1747,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorLauncher.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "compileTarget": {
             "dataType": {
               "type": "string"
@@ -1616,36 +1831,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "guestRunSupported": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "GuestRunSupported",
-            "rid": "ri.OperatorLauncher.guestRunSupported",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "languagePinSha": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LanguagePinSha",
-            "rid": "ri.OperatorLauncher.languagePinSha",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastGreenRun": {
+          "launchedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastGreenRun",
-            "rid": "ri.OperatorLauncher.lastGreenRun",
+            "displayName": "LaunchedAt",
+            "rid": "ri.OperatorLauncher.launchedAt",
             "status": {
               "type": "active"
             },
@@ -1658,6 +1849,30 @@
             },
             "displayName": "LauncherPath",
             "rid": "ri.OperatorLauncher.launcherPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorLauncher.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorLauncher.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1698,7 +1913,7 @@
     "ProviderCatalog": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1707,10 +1922,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "feedingLaunchers",
-          "cardinality": "MANY",
-          "displayName": "feedingLaunchers",
-          "linkTypeRid": "ri.ProviderCatalog.provider-catalog-feeds-launcher.OperatorLauncher",
+          "apiName": "launcher",
+          "cardinality": "ONE",
+          "displayName": "launcher",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OperatorLauncher.launcher-probes-providers.ProviderCatalog",
           "objectTypeApiName": "OperatorLauncher",
           "status": "ACTIVE"
         }
@@ -1719,7 +1935,7 @@
         "aliases": [],
         "apiName": "ProviderCatalog",
         "datasources": [],
-        "description": "A self-hosted catalog of AI and service providers available to the shell runtime.",
+        "description": "A self-hosted catalog of AI and service providers available to the Kotoba shell runtime, including availability and configuration metadata.",
         "displayName": "Provider Catalog",
         "icon": {
           "color": "#2D72D2",
@@ -1729,24 +1945,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authMethod": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthMethod",
-            "rid": "ri.ProviderCatalog.authMethod",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "availabilityScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "AvailabilityScore",
-            "rid": "ri.ProviderCatalog.availabilityScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProviderCatalog.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1825,6 +2029,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isAvailable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsAvailable",
+            "rid": "ri.ProviderCatalog.isAvailable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProviderCatalog.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "probedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProbedAt",
+            "rid": "ri.ProviderCatalog.probedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "providerName": {
             "dataType": {
               "type": "string"
@@ -1837,12 +2077,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.ProviderCatalog.registeredAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProviderCatalog.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "responseLatencyMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ResponseLatencyMs",
+            "rid": "ri.ProviderCatalog.responseLatencyMs",
             "status": {
               "type": "active"
             },
@@ -1883,7 +2135,7 @@
     "SidecarProcess": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1892,20 +2144,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "watchingObservers",
+          "apiName": "launcher",
           "cardinality": "ONE",
-          "displayName": "watchingObservers",
+          "displayName": "launcher",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TamakiObserver.tamaki-observer-watches-sidecar.SidecarProcess",
-          "objectTypeApiName": "TamakiObserver",
+          "linkTypeRid": "ri.OperatorLauncher.launcher-spawns-sidecar.SidecarProcess",
+          "objectTypeApiName": "OperatorLauncher",
           "status": "ACTIVE"
         },
         {
-          "apiName": "emittedContracts",
+          "apiName": "bridge",
           "cardinality": "MANY",
-          "displayName": "emittedContracts",
-          "linkTypeRid": "ri.SidecarProcess.sidecar-process-emits-event.HostContract",
-          "objectTypeApiName": "HostContract",
+          "displayName": "bridge",
+          "linkTypeRid": "ri.SidecarProcess.sidecar-uses-bridge.NativeHostBridge",
+          "objectTypeApiName": "NativeHostBridge",
           "status": "ACTIVE"
         }
       ],
@@ -1913,7 +2165,7 @@
         "aliases": [],
         "apiName": "SidecarProcess",
         "datasources": [],
-        "description": "A child process spawned by the shell to run auxiliary tasks alongside the main guest runtime.",
+        "description": "A spawned sidecar process managed by the shell runtime, used for platform-specific tasks such as calendar access, keychain operations, or webview hosting.",
         "displayName": "Sidecar Process",
         "icon": {
           "color": "#2D72D2",
@@ -1923,6 +2175,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SidecarProcess.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2007,24 +2271,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "processCommand": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProcessCommand",
-            "rid": "ri.SidecarProcess.processCommand",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SidecarProcess.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runtimeKind": {
+          "processName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuntimeKind",
-            "rid": "ri.SidecarProcess.runtimeKind",
+            "displayName": "ProcessName",
+            "rid": "ri.SidecarProcess.processName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SidecarProcess.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "spawnCommand": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SpawnCommand",
+            "rid": "ri.SidecarProcess.spawnCommand",
             "status": {
               "type": "active"
             },
@@ -2077,7 +2365,7 @@
     "TamakiObserver": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2086,11 +2374,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "watchedSidecars",
-          "cardinality": "MANY",
-          "displayName": "watchedSidecars",
-          "linkTypeRid": "ri.TamakiObserver.tamaki-observer-watches-sidecar.SidecarProcess",
-          "objectTypeApiName": "SidecarProcess",
+          "apiName": "bridge",
+          "cardinality": "ONE",
+          "displayName": "bridge",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.NativeHostBridge.bridge-observes.TamakiObserver",
+          "objectTypeApiName": "NativeHostBridge",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2387,7 @@
         "aliases": [],
         "apiName": "TamakiObserver",
         "datasources": [],
-        "description": "A web-based observer application for monitoring Kotoba shell runtime events and state.",
+        "description": "The Tamaki observer application that provides web-based monitoring of Kotoba shell runtime state, events, and operator activity.",
         "displayName": "Tamaki Observer",
         "icon": {
           "color": "#2D72D2",
@@ -2108,24 +2397,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTool": {
+          "buildTarget": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BuildTool",
-            "rid": "ri.TamakiObserver.buildTool",
+            "displayName": "BuildTarget",
+            "rid": "ri.TamakiObserver.buildTarget",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "connectedGuests": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ConnectedGuests",
-            "rid": "ri.TamakiObserver.connectedGuests",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TamakiObserver.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2168,12 +2457,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventStreamActive": {
+          "eventBufferDepth": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "EventStreamActive",
-            "rid": "ri.TamakiObserver.eventStreamActive",
+            "displayName": "EventBufferDepth",
+            "rid": "ri.TamakiObserver.eventBufferDepth",
             "status": {
               "type": "active"
             },
@@ -2204,12 +2493,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeat": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.TamakiObserver.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastEventAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.TamakiObserver.lastHeartbeat",
+            "displayName": "LastEventAt",
+            "rid": "ri.TamakiObserver.lastEventAt",
             "status": {
               "type": "active"
             },
@@ -2222,6 +2523,30 @@
             },
             "displayName": "ObserverUrl",
             "rid": "ri.TamakiObserver.observerUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TamakiObserver.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TamakiObserver.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2583,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaShellOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kotobaShellOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotoba-shell-ontology-to-repository-anchor.HostContract",
+          "objectTypeApiName": "HostContract",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaShellOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kotobaShellOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotoba-shell-ontology-to-canonical-parent.HostContract",
+          "objectTypeApiName": "HostContract",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiShell",
-    "description": "Ontology for the Kotoba shell adapter covering native-host bridges, operator launchers, provider catalogs, and cross-platform host contracts.",
-    "displayName": "Kotoba Shell Adapter Ontology",
+    "description": "Governed ontology for the Kotoba shell adapter covering native-host bridges, operator launchers, provider catalogs, sidecar processes, and the Tamaki observer application.",
+    "displayName": "Kotoba Shell Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-shell-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

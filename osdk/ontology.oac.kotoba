@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kotobashelladapter.ontology
+(ontology cloud.itonami.kotobashellontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-shell")
-  (:iri-base "https://itonami.cloud/ns/kotoba-shell-adapter#")
+  (:iri-base "https://itonami.cloud/ns/kotoba-shell-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kotoba-shell-adapter/NativeHostBridge
+  (class :kotoba-shell-ontology/HostContract
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/platform :kotoba-shell-adapter/bridgeLanguage :kotoba-shell-adapter/abiVersion :kotoba-shell-adapter/isActive :kotoba-shell-adapter/lastVerified])
-    (:invariant "A SealedLine must not be mutated after crossing the guest-host boundary; any mutation attempt raises a kotoba.lang.error.")
-    (:meaning "Immutable boundary between guest and host execution contexts"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/platform :kotoba-shell-ontology/abiVersion :kotoba-shell-ontology/lastValidatedAt :kotoba-shell-ontology/contractDigest])
+    (:invariant "A HostContract must have a valid contractDigest and a lastValidatedAt timestamp within the current build window before any NativeHostBridge")
+    (:meaning "governance"))
 
-  (class :kotoba-shell-adapter/OperatorLauncher
+  (class :kotoba-shell-ontology/NativeHostBridge
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/launcherPath :kotoba-shell-adapter/compileTarget :kotoba-shell-adapter/languagePinSha :kotoba-shell-adapter/guestRunSupported :kotoba-shell-adapter/lastGreenRun])
-    (:invariant "Every AsyncConnector must have exactly one active consumer per event channel; duplicate subscriptions are rejected at registration.")
-    (:meaning "Asynchronous event routing between sidecar processes and the main runtime"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/bridgeMode :kotoba-shell-ontology/processId :kotoba-shell-ontology/isConnected :kotoba-shell-ontology/lastHeartbeatAt :kotoba-shell-ontology/latencyMs])
+    (:invariant "A SidecarProcess with isRunning=true must have a spawnedAt timestamp and must not have a non-zero exitCode; a non-zero exitCode requires isR")
+    (:meaning "lifecycle"))
 
-  (class :kotoba-shell-adapter/ProviderCatalog
+  (class :kotoba-shell-ontology/OperatorLauncher
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/providerName :kotoba-shell-adapter/endpointUrl :kotoba-shell-adapter/authMethod :kotoba-shell-adapter/availabilityScore :kotoba-shell-adapter/registeredAt])
-    (:invariant "An AuthorizationSession expires after its configured TTL and cannot be reused after expiry; keychain-backed sessions require passkey re-veri")
-    (:meaning "Scoped authentication context for native host operations"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/launcherPath :kotoba-shell-ontology/compileTarget :kotoba-shell-ontology/launchedAt])
+    (:invariant "A ProviderCatalog entry with isAvailable=true must have a probedAt timestamp within the last 60 seconds; stale entries must be marked unavai")
+    (:meaning "freshness"))
 
-  (class :kotoba-shell-adapter/HostContract
+  (class :kotoba-shell-ontology/ProviderCatalog
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/contractName :kotoba-shell-adapter/contractFormat :kotoba-shell-adapter/schemaVersion :kotoba-shell-adapter/isEnforced :kotoba-shell-adapter/lastModified])
-    (:invariant "An Experience must transition through exactly one lifecycle phase (idle, active, suspended, terminated); no phase may be skipped.")
-    (:meaning "User-facing interaction state managed by the shell experience layer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/providerName :kotoba-shell-ontology/endpointUrl :kotoba-shell-ontology/isAvailable :kotoba-shell-ontology/probedAt :kotoba-shell-ontology/responseLatencyMs])
+    (:invariant "An OperatorLauncher may only transition executionMode from validate-only to validate-and-execute when its validationDigest matches the curre")
+    (:meaning "admission"))
 
-  (class :kotoba-shell-adapter/TamakiObserver
+  (class :kotoba-shell-ontology/SidecarProcess
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/observerUrl :kotoba-shell-adapter/buildTool :kotoba-shell-adapter/eventStreamActive :kotoba-shell-adapter/connectedGuests :kotoba-shell-adapter/lastHeartbeat])
-    (:invariant "A StackE2e run must exercise all registered NativeHostBridges for the target platform before reporting success.")
-    (:meaning "End-to-end integration test harness spanning guest, host, and bridge layers"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/processName :kotoba-shell-ontology/spawnCommand :kotoba-shell-ontology/isRunning :kotoba-shell-ontology/spawnedAt :kotoba-shell-ontology/exitCode])
+    (:invariant "A TamakiObserver with isActive=true must have a lastEventAt timestamp within the last 30 seconds and an eventBufferDepth below the configure")
+    (:meaning "connection"))
 
-  (class :kotoba-shell-adapter/SidecarProcess
+  (class :kotoba-shell-ontology/TamakiObserver
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-shell-adapter/DomainGovernedArtifact])
-    (:primary-key :kotoba-shell-adapter/entityId)
-    (:required [:kotoba-shell-adapter/entityId :kotoba-shell-adapter/processCommand :kotoba-shell-adapter/runtimeKind :kotoba-shell-adapter/exitCode :kotoba-shell-adapter/isRunning :kotoba-shell-adapter/spawnedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-shell-ontology/entityId)
+    (:required [:kotoba-shell-ontology/entityId :kotoba-shell-ontology/observerUrl :kotoba-shell-ontology/buildTarget :kotoba-shell-ontology/isActive :kotoba-shell-ontology/lastEventAt :kotoba-shell-ontology/eventBufferDepth])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A child process spawned by the shell to run auxiliary tasks alongside the main guest runtime."))
+    (:meaning "The Tamaki observer application that provides web-based monitoring of Kotoba shell runtime state, events, and operator activity."))
 
-  (relation :kotoba-shell-adapter/hostBridgeServesContract
-    (:from :kotoba-shell-adapter/NativeHostBridge)
-    (:to :kotoba-shell-adapter/HostContract)
-    (:foreign-key :kotoba-shell-adapter/entityId))
+  (relation :kotoba-shell-ontology/hostContractBridges
+    (:from :kotoba-shell-ontology/HostContract)
+    (:to :kotoba-shell-ontology/NativeHostBridge)
+    (:foreign-key :kotoba-shell-ontology/entityId))
 
-  (relation :kotoba-shell-adapter/operatorLauncherInvokesBridge
-    (:from :kotoba-shell-adapter/OperatorLauncher)
-    (:to :kotoba-shell-adapter/NativeHostBridge)
-    (:foreign-key :kotoba-shell-adapter/entityId))
+  (relation :kotoba-shell-ontology/launcherSpawnsSidecar
+    (:from :kotoba-shell-ontology/OperatorLauncher)
+    (:to :kotoba-shell-ontology/SidecarProcess)
+    (:foreign-key :kotoba-shell-ontology/entityId))
 
-  (relation :kotoba-shell-adapter/providerCatalogFeedsLauncher
-    (:from :kotoba-shell-adapter/ProviderCatalog)
-    (:to :kotoba-shell-adapter/OperatorLauncher)
-    (:foreign-key :kotoba-shell-adapter/entityId))
+  (relation :kotoba-shell-ontology/launcherProbesProviders
+    (:from :kotoba-shell-ontology/OperatorLauncher)
+    (:to :kotoba-shell-ontology/ProviderCatalog)
+    (:foreign-key :kotoba-shell-ontology/entityId))
 
-  (relation :kotoba-shell-adapter/tamakiObserverWatchesSidecar
-    (:from :kotoba-shell-adapter/TamakiObserver)
-    (:to :kotoba-shell-adapter/SidecarProcess)
-    (:foreign-key :kotoba-shell-adapter/entityId))
+  (relation :kotoba-shell-ontology/bridgeObserves
+    (:from :kotoba-shell-ontology/NativeHostBridge)
+    (:to :kotoba-shell-ontology/TamakiObserver)
+    (:foreign-key :kotoba-shell-ontology/entityId))
 
-  (relation :kotoba-shell-adapter/sidecarProcessEmitsEvent
-    (:from :kotoba-shell-adapter/SidecarProcess)
-    (:to :kotoba-shell-adapter/HostContract)
-    (:foreign-key :kotoba-shell-adapter/entityId))
+  (relation :kotoba-shell-ontology/sidecarUsesBridge
+    (:from :kotoba-shell-ontology/SidecarProcess)
+    (:to :kotoba-shell-ontology/NativeHostBridge)
+    (:foreign-key :kotoba-shell-ontology/entityId))
 
-  (action :kotoba-shell-adapter/verify-native-bridge-abi
-    (:target :kotoba-shell-adapter/NativeHostBridge)
+  (cross-relation :kotoba-shell-ontology/kotobaShellOntologyToRepositoryAnchor
+    (:from :kotoba-shell-ontology/HostContract)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kotoba-shell-ontology/repositoryAnchorId))
+
+  (cross-relation :kotoba-shell-ontology/kotobaShellOntologyToCanonicalParent
+    (:from :kotoba-shell-ontology/HostContract)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kotoba-shell-ontology/canonicalTargetId))
+
+  (action :kotoba-shell-ontology/enforce-host-contract
+    (:target :kotoba-shell-ontology/HostContract)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp."))
+    (:meaning "Validates the ABI surface of a host contract against the current native bridge and updates the validation digest and timestamp."))
 
-  (action :kotoba-shell-adapter/compile-operator-launcher
-    (:target :kotoba-shell-adapter/OperatorLauncher)
+  (action :kotoba-shell-ontology/spawn-sidecar-process
+    (:target :kotoba-shell-ontology/SidecarProcess)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invokes kotoba compile on the launcher entry point for the specified target and records the result."))
+    (:meaning "Spawns a new sidecar process for a platform-specific task and records the spawn command, timestamp, and initial state."))
 
-  (action :kotoba-shell-adapter/probe-provider-availability
-    (:target :kotoba-shell-adapter/ProviderCatalog)
+  (action :kotoba-shell-ontology/probe-provider-availability
+    (:target :kotoba-shell-ontology/ProviderCatalog)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sends a health-check request to the provider endpoint and updates the availabilityScore."))
+    (:meaning "Executes an availability probe against a provider endpoint and updates the isAvailable flag, latency, and probe timestamp."))
 
-  (action :kotoba-shell-adapter/spawn-sidecar-process
-    (:target :kotoba-shell-adapter/SidecarProcess)
+  (action :kotoba-shell-ontology/connect-tamaki-observer
+    (:target :kotoba-shell-ontology/TamakiObserver)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Spawns a new sidecar child process with the given command and runtime kind, setting isRunning to true."))
+    (:meaning "Establishes a streaming connection between the native host bridge and the Tamaki observer web application for real-time event monitoring."))
 
-  (action :kotoba-shell-adapter/connect-tamaki-observer
-    (:target :kotoba-shell-adapter/TamakiObserver)
+  (action :kotoba-shell-ontology/verify-native-bridge-abi
+    (:target :kotoba-shell-ontology/NativeHostBridge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Establishes the event stream connection for the observer and sets eventStreamActive to true."))
+    (:meaning "Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics."))
 
-  (action :kotoba-shell-adapter/enforce-host-contract
-    (:target :kotoba-shell-adapter/HostContract)
+  (action :kotoba-shell-ontology/compile-operator-launcher
+    (:target :kotoba-shell-ontology/OperatorLauncher)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validates a guest event payload against the contract schema and toggles isEnforced accordingly."))
+    (:meaning "Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest."))
 
 )

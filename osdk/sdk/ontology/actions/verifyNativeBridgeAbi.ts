@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyNativeBridgeAbi {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    abiVersion: {
-      displayName: 'AbiVersion';
+    bridgeMode: {
+      displayName: 'BridgeMode';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    bridgeLanguage: {
-      displayName: 'BridgeLanguage';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,22 +53,40 @@ export namespace verifyNativeBridgeAbi {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isConnected: {
+      displayName: 'IsConnected';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastVerified: {
-      displayName: 'LastVerified';
+    lastHeartbeatAt: {
+      displayName: 'LastHeartbeatAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    platform: {
-      displayName: 'Platform';
+    latencyMs: {
+      displayName: 'LatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    processId: {
+      displayName: 'ProcessId';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,12 @@ export namespace verifyNativeBridgeAbi {
   };
 
   /**
-   * Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.
+   * Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.
    */
   export interface Params {
-    readonly abiVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly bridgeMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly bridgeLanguage: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +121,17 @@ export namespace verifyNativeBridgeAbi {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isConnected: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastVerified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastHeartbeatAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly platform: ActionParam.PrimitiveType<'string'>;
+    readonly latencyMs?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly processId: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyNativeBridgeAbi {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.
+     * Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyNativeBridgeAbi.Params,
@@ -132,29 +156,32 @@ export namespace verifyNativeBridgeAbi {
 }
 
 /**
- * Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.
+ * Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} abiVersion
- * @param {ActionParam.PrimitiveType<"string">} bridgeLanguage
+ * @param {ActionParam.PrimitiveType<"string">} bridgeMode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerified]
- * @param {ActionParam.PrimitiveType<"string">} platform
+ * @param {ActionParam.PrimitiveType<"boolean">} isConnected
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeatAt]
+ * @param {ActionParam.PrimitiveType<"double">} [latencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} processId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyNativeBridgeAbi extends ActionDefinition<verifyNativeBridgeAbi.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyNativeBridgeAbi';
-    description: 'Runs the plugin ABI smoke test against the specified native host bridge and updates the lastVerified timestamp.';
+    description: 'Runs the plugin ABI smoke test suite against the active native host bridge and records pass/fail status and latency metrics.';
     displayName: 'Verify Native Bridge ABI';
     modifiedEntities: {
       NativeHostBridge: {

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileOperatorLauncher {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     compileTarget: {
       displayName: 'CompileTarget';
       multiplicity: false;
@@ -47,28 +53,28 @@ export namespace compileOperatorLauncher {
       nullable: false;
       type: 'string';
     };
-    guestRunSupported: {
-      displayName: 'GuestRunSupported';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    languagePinSha: {
-      displayName: 'LanguagePinSha';
+    launchedAt: {
+      displayName: 'LaunchedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    lastGreenRun: {
-      displayName: 'LastGreenRun';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     launcherPath: {
       displayName: 'LauncherPath';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +92,11 @@ export namespace compileOperatorLauncher {
   };
 
   /**
-   * Invokes kotoba compile on the launcher entry point for the specified target and records the result.
+   * Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly compileTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -101,13 +109,13 @@ export namespace compileOperatorLauncher {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guestRunSupported?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly languagePinSha: ActionParam.PrimitiveType<'string'>;
-
-    readonly lastGreenRun?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly launchedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly launcherPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace compileOperatorLauncher {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Invokes kotoba compile on the launcher entry point for the specified target and records the result.
+     * Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileOperatorLauncher.Params,
@@ -132,29 +140,30 @@ export namespace compileOperatorLauncher {
 }
 
 /**
- * Invokes kotoba compile on the launcher entry point for the specified target and records the result.
+ * Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} compileTarget
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [guestRunSupported]
- * @param {ActionParam.PrimitiveType<"string">} languagePinSha
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastGreenRun]
+ * @param {ActionParam.PrimitiveType<"timestamp">} launchedAt
  * @param {ActionParam.PrimitiveType<"string">} launcherPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileOperatorLauncher extends ActionDefinition<compileOperatorLauncher.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileOperatorLauncher';
-    description: 'Invokes kotoba compile on the launcher entry point for the specified target and records the result.';
+    description: 'Invokes kotoba compile on the launcher source with the specified target and updates the execution mode and validation digest.';
     displayName: 'Compile Operator Launcher';
     modifiedEntities: {
       OperatorLauncher: {
